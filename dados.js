@@ -8,7 +8,7 @@ window.BCA_DATA = {
   "historico": {
     "2026-11": {
       "meta": null,
-      "total": 2280.26,
+      "total": 2167.16,
       "producao": {
         "2026-11-03": 209.91,
         "2026-11-04": 57.17,
@@ -171,7 +171,16 @@ window.BCA_DATA = {
           "data": "2026-11-27",
           "area": 63.28
         }
-      ]
+      ],
+      "sinalizacao": {
+        "total": 74.82,
+        "registros": []
+      }
     }
+  },
+  "metaSinalizacao": 1000,
+  "sinalizacao": {
+    "total": null,
+    "registros": []
   }
 };
