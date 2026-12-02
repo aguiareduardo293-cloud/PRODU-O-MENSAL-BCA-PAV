@@ -7,7 +7,7 @@ window.BCA_DATA = {
   },
   "historico": {
     "2026-11": {
-      "meta": null,
+      "meta": 5500,
       "total": 2167.16,
       "producao": {
         "2026-11-03": 209.91,
