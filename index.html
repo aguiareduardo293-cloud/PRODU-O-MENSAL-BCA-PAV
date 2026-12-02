@@ -7,8 +7,8 @@
 <header><div class="wrap"><div class="brand">BCA PAV</div><div class="sub">CONTROLE DE PRODUÇÃO MENSAL</div></div></header>
 <main><nav role="tablist" aria-label="Visualizações"><button role="tab" aria-controls="dashboard" aria-selected="true" data-tab="dashboard">Dashboard</button><button role="tab" aria-controls="lancamentos" aria-selected="false" data-tab="lancamentos">Lançamentos</button><button role="tab" aria-controls="meta" aria-selected="false" data-tab="meta">Meta diária</button></nav>
 <div class="monthfilter"><label for="monthSelect"><strong>Filtrar por mês</strong></label><select id="monthSelect"></select></div><h1 id="month">Dezembro / 2026</h1><div class="muted" id="updated"></div><p id="error" class="bad" hidden></p><p id="reconciliation" class="muted" hidden></p>
-<section id="dashboard" role="tabpanel"><div class="grid" style="margin-top:16px"><div class="card"><div class="label">Meta mensal</div><div class="num" id="goal"></div></div><div class="card"><div class="label">Produção acumulada</div><div class="num good" id="total"></div></div><div class="card"><div class="label">Falta produzir</div><div class="num" id="left"></div></div><div class="card"><div class="label">Meta atingida</div><div class="num" id="percent"></div></div></div><div class="panel"><h2>Progresso da meta mensal</h2><div class="track"><div class="fill" id="progress"></div></div><div id="progressText" class="muted"></div></div><div class="panel"><h2>Comparativo mensal de produção (m²)</h2><div id="comparison"></div><div id="compareNote" class="compare-note muted"></div></div><div class="panel"><h2>Produção por dia (m²)</h2><div id="bars"></div></div></section>
-<section id="lancamentos" role="tabpanel" hidden><div class="panel"><h2>Produção geral registrada</h2><div class="scroll"><table><thead><tr><th>DATA</th><th>PRODUÇÃO (m²)</th></tr></thead><tbody id="entries"></tbody><tfoot><tr><td><strong>TOTAL DOS LANÇAMENTOS</strong></td><td id="entryTotal"></td></tr></tfoot></table></div><p class="muted">Visualização dos lançamentos. Somente o responsável atualiza os dados no repositório.</p></div></section>
+<section id="dashboard" role="tabpanel"><div class="grid" style="margin-top:16px"><div class="card"><div class="label">Meta mensal de asfalto</div><div class="num" id="goal"></div></div><div class="card"><div class="label">Asfalto acumulado</div><div class="num good" id="total"></div></div><div class="card"><div class="label">Falta produzir</div><div class="num" id="left"></div></div><div class="card"><div class="label">Meta atingida</div><div class="num" id="percent"></div></div></div><div class="panel"><h2>Progresso da meta mensal</h2><div class="track"><div class="fill" id="progress"></div></div><div id="progressText" class="muted"></div></div><div class="panel"><h2>Sinalização quente</h2><div class="grid"><div class="card"><div class="label">Meta mensal</div><div class="num" id="sigGoal"></div></div><div class="card"><div class="label">Produção acumulada</div><div class="num good" id="sigTotal"></div></div><div class="card"><div class="label">Falta produzir</div><div class="num" id="sigLeft"></div></div><div class="card"><div class="label">Meta atingida</div><div class="num" id="sigPercent"></div></div></div><div class="track"><div class="fill" id="sigProgress" style="background:#b7791f"></div></div><div class="muted" id="sigNote"></div><h2 style="margin-top:22px">Histórico mensal de sinalização (m²)</h2><div id="sigComparison"></div></div><div class="panel"><h2>Comparativo mensal de asfalto (m²)</h2><div id="comparison"></div><div id="compareNote" class="compare-note muted"></div></div><div class="panel"><h2>Produção por dia (m²)</h2><div id="bars"></div></div></section>
+<section id="lancamentos" role="tabpanel" hidden><div class="panel"><h2>Produção de asfalto registrada</h2><div class="scroll"><table><thead><tr><th>DATA</th><th>PRODUÇÃO (m²)</th></tr></thead><tbody id="entries"></tbody><tfoot><tr><td><strong>TOTAL DOS LANÇAMENTOS</strong></td><td id="entryTotal"></td></tr></tfoot></table></div><p class="muted">Visualização dos lançamentos. Somente o responsável atualiza os dados no repositório.</p></div><div class="panel"><h2>Lançamentos de sinalização quente</h2><div class="scroll"><table><thead><tr><th>DATA / PERÍODO</th><th>PRODUÇÃO (m²)</th></tr></thead><tbody id="sigEntries"></tbody><tfoot><tr><td><strong>TOTAL</strong></td><td id="sigEntryTotal"></td></tr></tfoot></table></div><p class="muted">Atualização por período, sem somar a produção de sinalização à de asfalto.</p></div></section>
 <section id="meta" role="tabpanel" hidden><div class="panel"><h2>Acompanhamento da meta diária</h2><div class="grid" id="dailycards"></div><p class="muted">Referência diária calculada pelos dias corridos do mês. Dias sem lançamento não são tratados como produção zero; o saldo é mostrado até o último dia registrado.</p><div class="scroll"><table><thead><tr><th>DATA</th><th>PRODUÇÃO (m²)</th><th>META ACUM. (m²)</th><th>PRODUÇÃO ACUM. (m²)</th><th>SALDO (m²)</th></tr></thead><tbody id="daily"></tbody></table></div></div></section><footer>BCA PAV • Controle de produção • Somente visualização</footer></main>
 <script src="dados.js"></script><script>
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),area=n=>fmt(n)+' m²';
@@ -27,6 +27,27 @@ function renderComparison(){
  const comparison=old>0?fmt(now/old*100)+'% da produção de '+monthLabel(earlier).toLowerCase()+'.':'';
  $('compareNote').textContent=monthLabel(later)+': '+comparison+' '+(diff<0?'Faltam '+area(-diff)+' para igualar '+monthLabel(earlier).toLowerCase()+'.':diff>0?'Superou '+monthLabel(earlier).toLowerCase()+' em '+area(diff)+'.':'Mesmo volume produzido.')+(!b.fechado?' Comparação do mês em andamento com o total anterior; não representa queda mensal definitiva.':'');
 }
+function signalTotal(d){
+ const s=d.sinalizacao;
+ if(!s)return null;
+ if(Number.isFinite(s.total))return s.total;
+ if(Array.isArray(s.registros)&&s.registros.length)return s.registros.reduce((a,r)=>a+Math.round(r.area*100),0)/100;
+ return null;
+}
+function renderSignal(d){
+ const goal=d.metaSinalizacao??window.BCA_DATA.metaSinalizacao??1000,v=signalTotal(d),known=v!==null,p=known?100*v/goal:0;
+ $('sigGoal').textContent=area(goal);$('sigTotal').textContent=known?area(v):'Sem lançamento';
+ $('sigLeft').textContent=known?area(Math.max(0,goal-v)):'—';$('sigPercent').textContent=known?fmt(p)+'%':'—';
+ $('sigProgress').style.width=Math.min(100,Math.max(0,p))+'%';
+ $('sigNote').textContent=known?(d.fechado?'Mês encerrado — produção consolidada.':'Produção acumulada do mês.')+' Controle independente do asfalto.':'Nenhuma produção de sinalização informada neste mês.';
+ const keys=Object.keys(months).sort(),max=Math.max(1,goal,...keys.map(k=>signalTotal(months[k])??0));
+ $('sigComparison').innerHTML=keys.map(k=>{const n=signalTotal(months[k]);return '<div class="compare-row '+(k===activeMonth?'current':'')+'"><div><strong>'+monthLabel(k)+'</strong></div><div class="barbg"><div class="bar" style="background:#b7791f;width:'+100*(n??0)/max+'%"></div></div><strong>'+(n===null?'—':fmt(n))+'</strong></div>'}).join('');
+ const rs=d.sinalizacao?.registros||[];
+ $('sigEntries').replaceChildren();
+ const append=(label,val)=>{const tr=document.createElement('tr'),a=document.createElement('td'),b=document.createElement('td');a.textContent=label;b.textContent=val;tr.append(a,b);$('sigEntries').append(tr)};
+ if(rs.length){rs.forEach(r=>append(r.periodo||(r.data?date(r.data):'Período informado'),fmt(r.area)));}else{append(known?'Total mensal consolidado':'Sem lançamentos',known?fmt(v):'—');}
+ $('sigEntryTotal').textContent=known?fmt(v):'—';
+}
 function render(d){
  const [y,m]=d.mes.split('-').map(Number),days=new Date(y,m,0).getDate(),goal=d.meta,hasGoal=Number.isFinite(goal)&&goal>0,entries=Object.entries(d.producao||{}).sort((a,b)=>a[0].localeCompare(b[0])),total=sum(d),left=hasGoal?Math.max(0,goal-total):null,percent=hasGoal?100*total/goal:null,last=entries.at(-1)?.[0],lastDay=last?Number(last.slice(-2)):0,rate=hasGoal?goal/days:0;
  $('month').textContent=monthLabel(d.mes);$('updated').textContent=d.fechado?'Mês encerrado — total consolidado':last?'Último lançamento: '+date(last):'Sem lançamentos';
@@ -39,6 +60,7 @@ function render(d){
  const balance=total-rate*lastDay;const items=[['Meta diária de referência',hasGoal?area(rate):'—',''],['Saldo acumulado',hasGoal&&lastDay?signed(balance)+' m²':'—',hasGoal&&lastDay?(balance>=0?'good':'bad'):''],['Falta produzir',hasGoal?area(left):'—',''],['Necessário por dia restante',hasGoal&&!d.fechado&&days>lastDay?area(left/(days-lastDay)):'—','']];
  $('dailycards').innerHTML=items.map(([l,v,c])=>'<div class="card"><div class="label">'+l+'</div><div class="num '+c+'">'+v+'</div></div>').join('');
  renderComparison();
+ renderSignal(d);
 }
 if(window.BCA_DATA){
  const data=window.BCA_DATA;months=Object.fromEntries(Object.entries(data.historico||{}).map(([key,d])=>[key,{...d,mes:key}]));months[data.mes]=data;activeMonth=data.mes;
