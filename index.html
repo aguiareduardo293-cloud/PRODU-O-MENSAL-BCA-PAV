@@ -10,7 +10,7 @@
 <section id="dashboard" role="tabpanel"><div class="grid" style="margin-top:16px"><div class="card"><div class="label">Meta mensal de asfalto</div><div class="num" id="goal"></div></div><div class="card"><div class="label">Asfalto acumulado</div><div class="num good" id="total"></div></div><div class="card"><div class="label">Falta produzir</div><div class="num" id="left"></div></div><div class="card"><div class="label">Meta atingida</div><div class="num" id="percent"></div></div></div><div class="panel"><h2>Progresso da meta mensal</h2><div class="track"><div class="fill" id="progress"></div></div><div id="progressText" class="muted"></div></div><div class="panel"><h2>Sinalização quente</h2><div class="grid"><div class="card"><div class="label">Meta mensal</div><div class="num" id="sigGoal"></div></div><div class="card"><div class="label">Produção acumulada</div><div class="num good" id="sigTotal"></div></div><div class="card"><div class="label">Falta produzir</div><div class="num" id="sigLeft"></div></div><div class="card"><div class="label">Meta atingida</div><div class="num" id="sigPercent"></div></div></div><div class="track"><div class="fill" id="sigProgress" style="background:#b7791f"></div></div><div class="muted" id="sigNote"></div><h2 style="margin-top:22px">Histórico mensal de sinalização (m²)</h2><div id="sigComparison"></div></div><div class="panel"><h2>Comparativo mensal de asfalto (m²)</h2><div id="comparison"></div><div id="compareNote" class="compare-note muted"></div></div><div class="panel"><h2>Produção por dia (m²)</h2><div id="bars"></div></div></section>
 <section id="lancamentos" role="tabpanel" hidden><div class="panel"><h2>Produção de asfalto registrada</h2><div class="scroll"><table><thead><tr><th>DATA</th><th>PRODUÇÃO (m²)</th></tr></thead><tbody id="entries"></tbody><tfoot><tr><td><strong>TOTAL DOS LANÇAMENTOS</strong></td><td id="entryTotal"></td></tr></tfoot></table></div><p class="muted">Visualização dos lançamentos. Somente o responsável atualiza os dados no repositório.</p></div><div class="panel"><h2>Lançamentos de sinalização quente</h2><div class="scroll"><table><thead><tr><th>DATA / PERÍODO</th><th>PRODUÇÃO (m²)</th></tr></thead><tbody id="sigEntries"></tbody><tfoot><tr><td><strong>TOTAL</strong></td><td id="sigEntryTotal"></td></tr></tfoot></table></div><p class="muted">Atualização por período, sem somar a produção de sinalização à de asfalto.</p></div></section>
 <section id="meta" role="tabpanel" hidden><div class="panel"><h2>Acompanhamento da meta diária</h2><div class="grid" id="dailycards"></div><p class="muted">Referência diária calculada pelos dias corridos do mês. Dias sem lançamento não são tratados como produção zero; o saldo é mostrado até o último dia registrado.</p><div class="scroll"><table><thead><tr><th>DATA</th><th>PRODUÇÃO (m²)</th><th>META ACUM. (m²)</th><th>PRODUÇÃO ACUM. (m²)</th><th>SALDO (m²)</th></tr></thead><tbody id="daily"></tbody></table></div></div></section><footer>BCA PAV • Controle de produção • Somente visualização</footer></main>
-<script src="dados.js"></script><script>
+<script>
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),area=n=>fmt(n)+' m²';
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>{const active=x===b;x.setAttribute('aria-selected',active);$(x.dataset.tab).hidden=!active})}));
 const monthLabel=key=>{const [y,m]=key.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}).replace(/^./,x=>x.toUpperCase())};
@@ -62,9 +62,17 @@ function render(d){
  renderComparison();
  renderSignal(d);
 }
+function iniciarDashboard(){
 if(window.BCA_DATA){
  const data=window.BCA_DATA;months=Object.fromEntries(Object.entries(data.historico||{}).map(([key,d])=>[key,{...d,mes:key}]));months[data.mes]=data;activeMonth=data.mes;
  $('monthSelect').innerHTML=Object.keys(months).sort().reverse().map(key=>'<option value="'+key+'">'+monthLabel(key)+'</option>').join('');$('monthSelect').value=activeMonth;
  $('monthSelect').addEventListener('change',e=>{activeMonth=e.target.value;render(months[activeMonth])});render(months[activeMonth]);
 }else{$('error').hidden=false;$('error').textContent='Dados indisponíveis. Atualize a página.'}
+}
+// Evita dados antigos no cache a cada abertura do dashboard.
+const dadosScript=document.createElement("script");
+dadosScript.src="dados.js?v="+Date.now();
+dadosScript.onload=iniciarDashboard;
+dadosScript.onerror=iniciarDashboard;
+document.head.appendChild(dadosScript);
 </script></body></html>
