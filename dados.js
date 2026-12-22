@@ -188,7 +188,7 @@ window.BCA_DATA = {
   },
   "metaSinalizacao": 200,
   "sinalizacao": {
-    "total": 14.69,
+    "total": 50.11,
     "registros": [
       {
         "data": "2026-12-09",
@@ -196,7 +196,7 @@ window.BCA_DATA = {
       },
       {
         "data": "2026-12-21",
-        "area": 8.84
+        "area": 44.26
       }
     ]
   }
